@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valentine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" />
+  <style>
+    :root {
+      --bg-cream: #f9f3ee;
+      --blush: #f6c2cc;
+      --deep-red: #8d0b2f;
+      --wine: #5a0820;
+      --ink: #2b0b16;
+      --soft: #b27c87;
+      --glow: rgba(255, 120, 150, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      scroll-behavior: smooth;
+      background: var(--bg-cream);
+      color: var(--ink);
+      font-family: "Space Grotesk", "SF Pro Display", sans-serif;
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    main {
+      width: 100%;
+    }
+
+    .panel {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 24px;
+    }
+
+    .panel__content {
+      width: min(900px, 92vw);
+      text-align: center;
+    }
+
+    .title {
+      font-weight: 800;
+      font-size: clamp(2rem, 5vw, 4rem);
+      letter-spacing: -0.02em;
+      transition: transform 0.3s ease;
+    }
+
+    .title:hover {
+      transform: translateX(6px) skewX(-2deg);
+    }
+
+    .title--huge {
+      font-size: clamp(2.6rem, 7vw, 5.2rem);
+    }
+
+    .line {
+      font-size: clamp(1.2rem, 2.8vw, 1.6rem);
+      color: var(--wine);
+      margin-top: 16px;
+    }
+
+    .subtext {
+      margin-top: 18px;
+      color: var(--soft);
+      min-height: 24px;
+    }
+
+    .actions {
+      margin-top: 28px;
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .actions--wide {
+      gap: 22px;
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 700;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      background: var(--blush);
+      color: var(--wine);
+      box-shadow: 0 12px 30px rgba(141, 11, 47, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--deep-red);
+      outline-offset: 4px;
+    }
+
+    .btn--yes {
+      background: var(--deep-red);
+      color: #fff;
+    }
+
+    .btn--no {
+      background: #fff;
+      color: var(--deep-red);
+      border: 1px solid rgba(141, 11, 47, 0.2);
+    }
+
+    .btn--heart {
+      font-size: 2.2rem;
+      padding: 18px 30px;
+    }
+
+    .btn--ghost {
+      background: transparent;
+      border: 1px solid rgba(90, 8, 32, 0.4);
+      color: var(--wine);
+    }
+
+    .btn--voice {
+      margin-top: 28px;
+      background: var(--wine);
+      color: #fff;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 16px 36px rgba(141, 11, 47, 0.16);
+    }
+
+    .panel--gate {
+      background: radial-gradient(circle at top, #fff 0%, var(--bg-cream) 60%);
+    }
+
+    .panel--build {
+      background: linear-gradient(160deg, var(--bg-cream), #ffe7ec);
+      overflow: hidden;
+    }
+
+    .panel--proximity {
+      background: linear-gradient(140deg, #fff 0%, #fbe3e8 60%);
+    }
+
+    .panel--pause {
+      background: radial-gradient(circle at center, #2b0b16 0%, #140409 70%);
+      color: #f7d6dc;
+    }
+
+    .panel--question {
+      background: linear-gradient(160deg, #fdf3f5, #f7d1da);
+    }
+
+    .panel--claim {
+      background: radial-gradient(circle at top, #fff 0%, #ffe9ee 65%);
+    }
+
+    .whisper {
+      font-size: clamp(1.2rem, 3vw, 2rem);
+      opacity: 0;
+    }
+
+    .heart-field {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .heart {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: var(--deep-red);
+      transform: rotate(45deg);
+      border-radius: 3px;
+      opacity: 0.6;
+      filter: blur(0.2px);
+    }
+
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--deep-red);
+    }
+
+    .heart::before { top: -9px; left: 0; }
+    .heart::after { left: -9px; top: 0; }
+
+    .slow-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 76, 120, 0.2), transparent 55%);
+      animation: pulse 6s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 0.6; }
+    }
+
+    .reveal {
+      margin-top: 24px;
+      display: grid;
+      gap: 18px;
+      place-items: center;
+    }
+
+    .photo {
+      width: 220px;
+      height: 220px;
+      position: relative;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+    }
+
+    .photo__frame {
+      width: 100%;
+      height: 100%;
+      border-radius: 26px;
+      border: 2px solid rgba(141, 11, 47, 0.3);
+      background: linear-gradient(135deg, #fff, #f2c8d3);
+      box-shadow: 0 20px 50px rgba(141, 11, 47, 0.2);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .photo__frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .wink {
+      position: absolute;
+      bottom: -12px;
+      right: 8px;
+      font-weight: 700;
+      color: var(--wine);
+      opacity: 0;
+    }
+
+    .love-note {
+      margin-top: 12px;
+      font-weight: 700;
+      color: var(--deep-red);
+      letter-spacing: 0.02em;
+    }
+
+    #cursor {
+      position: fixed;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(141, 11, 47, 0.2);
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 999;
+    }
+
+    @media (max-width: 600px) {
+      .actions {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 16px 28px;
+      }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      #cursor { display: none; }
+      .title:hover { transform: none; }
+      .btn:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cursor" aria-hidden="true"></div>
+
+  <main id="app">
+    <section id="gate" class="panel panel--gate">
+      <div class="panel__content">
+        <h1 class="title">Are you ready for this? 😏</h1>
+        <div class="actions" id="gate-actions">
+          <button class="btn btn--yes" data-next="build">Yes</button>
+          <button class="btn btn--no" id="gate-no">No</button>
+        </div>
+        <p class="subtext" id="gate-subtext" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="build" class="panel panel--build">
+      <div class="panel__content">
+        <div class="lines">
+          <p class="line" data-aos="fade-up" data-aos-delay="0">I tried to act normal around you.</p>
+          <p class="line" data-aos="fade-up" data-aos-delay="200">Didn’t work.</p>
+          <p class="line" data-aos="fade-up" data-aos-delay="400">At all.</p>
+        </div>
+      </div>
+      <div class="heart-field" aria-hidden="true"></div>
+    </section>
+
+    <section id="proximity" class="panel panel--proximity">
+      <div class="panel__content">
+        <h2 class="title">Come a little closer…</h2>
+        <button class="btn btn--heart" id="shy-heart" aria-label="Heart">❤</button>
+        <p class="subtext" id="proximity-text"></p>
+      </div>
+    </section>
+
+    <section id="pause" class="panel panel--pause">
+      <div class="panel__content">
+        <p class="whisper" id="pause-line-1">You’re making this difficult on purpose…</p>
+        <p class="whisper" id="pause-line-2">So let’s stop pretending.</p>
+      </div>
+      <div class="slow-glow" aria-hidden="true"></div>
+    </section>
+
+    <section id="question" class="panel panel--question">
+      <div class="panel__content">
+        <h2 class="title title--huge">Will you be my Valentine? ❤️</h2>
+        <div class="actions actions--wide">
+          <button class="btn btn--yes" id="final-yes">YES</button>
+          <button class="btn btn--no" id="final-no">NO</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="claim" class="panel panel--claim">
+      <div class="panel__content">
+        <h2 class="title">Good choice.</h2>
+        <p class="line">I was hoping you’d say that.</p>
+        <div class="reveal">
+          <button class="btn btn--ghost" id="reveal-btn">Show me</button>
+          <div class="photo" id="photo">
+            <div class="photo__frame">
+              <img src="image.jpg" alt="Us" />
+            </div>
+            <span class="wink">;)</span>
+          </div>
+          <div class="love-note">I love you</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <audio id="bgm" loop preload="auto">
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_9f51f0f26a.mp3?filename=ambient-piano-and-strings-10711.mp3" type="audio/mpeg" />
+  </audio>
+  <audio id="shift" preload="auto">
+    <source src="https://cdn.pixabay.com/download/audio/2022/02/23/audio_3cf0b45a33.mp3?filename=music-box-112196.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script>
+    /* global gsap, AOS */
+    AOS.init({
+      once: true,
+      offset: 120,
+      duration: 700,
+      easing: "ease-out-cubic"
+    });
+
+    gsap.registerPlugin(ScrollToPlugin);
+
+    const cursor = document.getElementById("cursor");
+    const gateNo = document.getElementById("gate-no");
+    const gateActions = document.getElementById("gate-actions");
+    const gateSubtext = document.getElementById("gate-subtext");
+    const heartField = document.querySelector(".heart-field");
+    const shyHeart = document.getElementById("shy-heart");
+    const proximityText = document.getElementById("proximity-text");
+    const pause = document.getElementById("pause");
+    const pauseLine1 = document.getElementById("pause-line-1");
+    const pauseLine2 = document.getElementById("pause-line-2");
+    const finalNo = document.getElementById("final-no");
+    const finalYes = document.getElementById("final-yes");
+    const bgm = document.getElementById("bgm");
+    const shift = document.getElementById("shift");
+    const revealBtn = document.getElementById("reveal-btn");
+    const photo = document.getElementById("photo");
+    const wink = document.querySelector(".wink");
+
+    let audioUnlocked = false;
+
+    const ease = "elastic.out(1, 0.5)";
+
+    const breathe = gsap.utils.toArray(".btn");
+    breathe.forEach((btn, idx) => {
+      gsap.to(btn, {
+        scale: 1.03,
+        yoyo: true,
+        repeat: -1,
+        duration: 1.6 + idx * 0.2,
+        ease: "sine.inOut",
+        delay: 0.2 * idx
+      });
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      gsap.to(cursor, {
+        x: e.clientX,
+        y: e.clientY,
+        duration: 0.2
+      });
+    });
+
+    function smoothTo(id) {
+      gsap.to(window, {
+        duration: 1.1,
+        scrollTo: { y: `#${id}`, offsetY: 0 },
+        ease: "power2.inOut"
+      });
+    }
+
+    function unlockAudio() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      bgm.volume = 0.25;
+      bgm.play().catch(() => {});
+    }
+
+    document.querySelectorAll("[data-next]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        unlockAudio();
+        smoothTo(btn.dataset.next);
+      });
+    });
+
+    gateNo.addEventListener("click", () => {
+      gsap.fromTo(gateNo, { x: -6 }, { x: 6, duration: 0.12, yoyo: true, repeat: 5 });
+      setTimeout(() => {
+        gateActions.innerHTML = "";
+        const yes1 = document.createElement("button");
+        yes1.className = "btn btn--yes";
+        yes1.textContent = "Yes 😌";
+        yes1.dataset.next = "build";
+
+        const yes2 = document.createElement("button");
+        yes2.className = "btn btn--yes";
+        yes2.textContent = "Yes 😌";
+        yes2.dataset.next = "build";
+
+        gateActions.appendChild(yes1);
+        gateActions.appendChild(yes2);
+        gateSubtext.textContent = "Thought so.";
+        gsap.from(gateSubtext, { opacity: 0, y: 8, duration: 0.4 });
+
+        gateActions.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            unlockAudio();
+            smoothTo("build");
+          });
+          gsap.to(btn, { scale: 1.03, yoyo: true, repeat: -1, duration: 1.5, ease: "sine.inOut" });
+        });
+      }, 380);
+    });
+
+    function spawnHearts(count = 18) {
+      for (let i = 0; i < count; i += 1) {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.style.left = `${Math.random() * 100}%`;
+        heart.style.top = `${Math.random() * 100}%`;
+        heart.style.opacity = `${0.25 + Math.random() * 0.4}`;
+        heart.style.transform = `rotate(45deg) scale(${0.6 + Math.random()})`;
+        heartField.appendChild(heart);
+      }
+    }
+
+    spawnHearts();
+
+    window.addEventListener("mousemove", (e) => {
+      const hearts = document.querySelectorAll(".heart");
+      hearts.forEach((heart, idx) => {
+        const speed = (idx % 6) + 2;
+        gsap.to(heart, {
+          x: (e.clientX / window.innerWidth - 0.5) * speed * 12,
+          y: (e.clientY / window.innerHeight - 0.5) * speed * 12,
+          duration: 0.8,
+          ease: "sine.out"
+        });
+      });
+    });
+
+    function dodge(el, intensity = 18) {
+      const x = (Math.random() - 0.5) * intensity;
+      const y = (Math.random() - 0.5) * intensity;
+      gsap.to(el, { x, y, duration: 0.3, ease: "power2.out" });
+    }
+
+    shyHeart.addEventListener("mouseenter", () => {
+      dodge(shyHeart, 30);
+    });
+
+    shyHeart.addEventListener("touchstart", () => {
+      dodge(shyHeart, 26);
+    }, { passive: true });
+
+    shyHeart.addEventListener("click", () => {
+      proximityText.textContent = "Okay… now you have my attention 😌";
+      gsap.fromTo(proximityText, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4 });
+      gsap.to(shyHeart, { scale: 1.1, yoyo: true, repeat: 1, duration: 0.4, ease });
+      setTimeout(() => smoothTo("pause"), 1000);
+    });
+
+    const pauseObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            gsap.to(pauseLine1, { opacity: 1, y: 0, duration: 1.2, ease: "power2.out" });
+            gsap.to(pauseLine2, { opacity: 1, y: 0, duration: 1.2, delay: 1.1, ease: "power2.out" });
+            setTimeout(() => smoothTo("question"), 3200);
+          }
+        });
+      },
+      { threshold: 0.6 }
+    );
+
+    pauseObserver.observe(pause);
+
+    finalNo.addEventListener("mouseenter", () => {
+      dodge(finalNo, 80);
+    });
+
+    finalNo.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      dodge(finalNo, 80);
+    }, { passive: false });
+
+    finalNo.addEventListener("click", (e) => {
+      e.preventDefault();
+      dodge(finalNo, 90);
+    });
+
+    finalYes.addEventListener("click", () => {
+      unlockAudio();
+      shift.volume = 0.4;
+      shift.play().catch(() => {});
+      confetti();
+      gsap.to(document.body, { backgroundColor: "#ffe0e8", duration: 0.6, yoyo: true, repeat: 1 });
+      smoothTo("claim");
+    });
+
+    function confetti() {
+      const count = 26;
+      for (let i = 0; i < count; i += 1) {
+        const piece = document.createElement("div");
+        piece.style.position = "fixed";
+        piece.style.width = "10px";
+        piece.style.height = "16px";
+        piece.style.background = i % 2 ? "#8d0b2f" : "#f6c2cc";
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.top = "-10px";
+        piece.style.zIndex = 999;
+        piece.style.borderRadius = "4px";
+        document.body.appendChild(piece);
+
+        gsap.to(piece, {
+          y: window.innerHeight + 80,
+          rotation: 180 + Math.random() * 180,
+          duration: 2.4 + Math.random(),
+          ease: "power2.out",
+          onComplete: () => piece.remove()
+        });
+      }
+    }
+
+    revealBtn.addEventListener("click", () => {
+      gsap.to(photo, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" });
+      gsap.to(wink, { opacity: 1, duration: 0.6, delay: 0.3 });
+    });
+
+    window.addEventListener("touchstart", unlockAudio, { once: true });
+  </script>
+</body>
+</html>
